@@ -1,47 +1,136 @@
 @import "tailwindcss";
 
+/* ============================================================
+   «Шеф по остаткам» — дизайн-система
+   Тёплая кулинарная палитра: пергамент (Light) / эспрессо-сланец (Dark).
+   Тёмные значения переопределяются в :root[data-theme="dark"].
+   Утилиты Tailwind v4 ссылаются на var(--color-*), поэтому
+   переопределение токенов переключает тему без пересборки.
+   ============================================================ */
 @theme {
   --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif;
 
-  --color-brand-50: #fff7ed;
-  --color-brand-100: #ffedd5;
-  --color-brand-200: #fed7aa;
-  --color-brand-400: #fb923c;
-  --color-brand-500: #f97316;
-  --color-brand-600: #ea580c;
-  --color-brand-700: #c2410c;
+  /* --- Светлая тема: тёплый пергамент / льняная бумага (значения по умолчанию) --- */
+  --color-bg-canvas: #F7F4EF;
+  --color-bg-surface: #EDE8E0;
+  --color-bg-card: #FFFFFF;
+  --color-bg-card-hover: #FDFBF7;
+  --color-bg-elevated: #FFFFFF;
 
-  --color-surface: #fffaf2;
-  --color-surface-raised: #ffffff;
-  --color-ink: #2b2118;
-  --color-ink-muted: #8a7b6c;
-  --color-line: #efe4d4;
+  --color-text-primary: #1C1917;
+  --color-text-secondary: #57534E;
+  --color-text-muted: #A8A29E;
 
-  --height-nav: 3.5rem;
-  --animate-sheet-in: sheet-in 0.25s ease-out;
-  --animate-sheet-out: sheet-out 0.2s ease-in;
-  --animate-fade-in: fade-in 0.2s ease-out;
-  --animate-fade-out: fade-out 0.2s ease-in;
+  --color-border-subtle: rgba(28, 25, 23, 0.08);
 
-  @keyframes sheet-in {
-    from { transform: translateY(100%); }
-    to { transform: translateY(0); }
-  }
-  @keyframes sheet-out {
-    from { transform: translateY(0); }
-    to { transform: translateY(100%); }
+  /* --- Кулинарные акценты --- */
+  --color-accent-primary: #E05A3A;
+  --color-accent-primary-hover: #C94B2D;
+  --color-accent-tint: rgba(224, 90, 58, 0.14);
+  --color-accent-border: #E05A3A;
+  --color-fresh-badge: #3D8B68;
+  --color-fresh-tint: rgba(61, 139, 104, 0.14);
+  --color-loader-bg: #E05A3A;
+
+  --shadow-card: 0 1px 2px rgba(28, 25, 23, 0.04), 0 2px 8px rgba(28, 25, 23, 0.05);
+
+  --radius-card: 20px;
+
+  /* --- Плавная физика: единая благородная кривая без мульти-bounce --- */
+  --ease-smooth: cubic-bezier(0.2, 0.85, 0.3, 1);
+  /* Обратная совместимость: прежние алиасы указывают на плавную кривую. */
+  --ease-spring: cubic-bezier(0.2, 0.85, 0.3, 1);
+  --ease-spring-soft: cubic-bezier(0.2, 0.85, 0.3, 1);
+
+  /* --- Анимации (только GPU-свойства: transform / opacity / clip-path) --- */
+  --animate-reveal-up: reveal-up 0.42s var(--ease-smooth) both;
+  --animate-fade-in: fade-in 0.28s var(--ease-smooth) both;
+  --animate-scale-in: scale-in 0.3s var(--ease-smooth) both;
+  --animate-float: float 3.6s ease-in-out infinite;
+  --animate-halo: halo 3s ease-in-out infinite;
+  --animate-sparkle: sparkle 2.2s ease-in-out infinite;
+  --animate-steam: steam 3s linear infinite;
+  --animate-drop: drop 3.6s var(--ease-smooth) infinite;
+  --animate-gloss: gloss 4s ease-in-out infinite;
+
+  @keyframes reveal-up {
+    from { opacity: 0; transform: translate(0, 14px); }
+    to { opacity: 1; transform: translate(0, 0); }
   }
   @keyframes fade-in {
     from { opacity: 0; }
     to { opacity: 1; }
   }
-  @keyframes fade-out {
-    from { opacity: 1; }
-    to { opacity: 0; }
+  @keyframes scale-in {
+    from { opacity: 0; transform: scale(0.96); }
+    to { opacity: 1; transform: scale(1); }
+  }
+  @keyframes float {
+    0%, 100% { transform: translate(0, -6px) rotate(-2deg); }
+    50% { transform: translate(0, 6px) rotate(2deg); }
+  }
+  @keyframes halo {
+    0%, 100% { transform: scale(0.9); opacity: 0.45; }
+    50% { transform: scale(1.06); opacity: 0.8; }
+  }
+  @keyframes sparkle {
+    0%, 100% { transform: scale(0) rotate(0deg); opacity: 0; }
+    45% { transform: scale(1.1) rotate(35deg); opacity: 1; }
+  }
+  @keyframes steam {
+    0% { opacity: 0; transform: translate(0, 6px); }
+    30% { opacity: 0.55; }
+    100% { opacity: 0; transform: translate(0, -18px); }
+  }
+  @keyframes drop {
+    0% { transform: translate(0, -60px) scale(1.2); opacity: 0; }
+    18% { opacity: 1; }
+    34% { transform: translate(0, 4px) scale(0.92); }
+    46% { transform: translate(0, 0) scale(1); }
+    100% { transform: translate(0, 0) scale(1); opacity: 1; }
+  }
+  @keyframes gloss {
+    0%, 80% { transform: translate(-170px, 0); }
+    100% { transform: translate(170px, 0); }
   }
 }
 
-/* ---- Android safe areas (требуется viewport-fit=cover в index.html) ---- */
+/* ============================================================
+   Тёмная тема — глубокий нейтральный графит / обсидиан
+   (без бурого подтона). Селектор по атрибуту — специфичность
+   выше, чем у :root из @theme.
+   ============================================================ */
+:root {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  --color-bg-canvas: #141312;
+  --color-bg-surface: #1C1A18;
+  --color-bg-card: #23201E;
+  --color-bg-card-hover: #2B2724;
+  --color-bg-elevated: #1E1C1A;
+
+  --color-text-primary: #FAF7F2;
+  --color-text-secondary: #A8A096;
+  --color-text-muted: #736C64;
+
+  --color-border-subtle: rgba(250, 247, 242, 0.08);
+
+  --color-accent-tint: rgba(224, 90, 58, 0.14);
+  --color-loader-bg: #1A1715;
+
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.4), 0 2px 10px rgba(0, 0, 0, 0.35);
+
+  color-scheme: dark;
+}
+
+/* ---- Семантические тени (ссылаются на runtime-переменные) ---- */
+@utility card-shadow {
+  box-shadow: var(--shadow-card);
+}
+
+/* ---- Android safe areas (нужен viewport-fit=cover в index.html) ---- */
 @utility pt-safe {
   padding-top: env(safe-area-inset-top, 0px);
 }
@@ -58,6 +147,16 @@
   padding-left: env(safe-area-inset-left, 0px);
   padding-right: env(safe-area-inset-right, 0px);
 }
+/* Боковые поля 20px (px-5) с учётом вырезов в ландшафте. */
+@utility px-gutter {
+  padding-left: max(1.25rem, env(safe-area-inset-left, 0px));
+  padding-right: max(1.25rem, env(safe-area-inset-right, 0px));
+}
+/* Боковые поля 16px (px-4) с учётом вырезов в ландшафте. */
+@utility px-gutter-sm {
+  padding-left: max(1rem, env(safe-area-inset-left, 0px));
+  padding-right: max(1rem, env(safe-area-inset-right, 0px));
+}
 @utility h-app {
   height: 100dvh;
 }
@@ -65,11 +164,18 @@
   min-height: 100dvh;
 }
 
-/* ---- Нативное ощущение: без выделения текста и overscroll ---- */
+/* ---- Нативное ощущение ---- */
 @utility select-allow {
   -webkit-user-select: text;
   user-select: text;
   -webkit-touch-callout: default;
+}
+@utility no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
 
 @layer base {
@@ -84,13 +190,14 @@
     overscroll-behavior: none;
     -webkit-text-size-adjust: 100%;
     -webkit-tap-highlight-color: transparent;
+    background-color: var(--color-bg-canvas);
   }
 
   body {
     overflow: hidden;
     overscroll-behavior: none;
-    background-color: var(--color-surface);
-    color: var(--color-ink);
+    background-color: var(--color-bg-canvas);
+    color: var(--color-text-primary);
     font-family: var(--font-sans);
     -webkit-user-select: none;
     user-select: none;
@@ -106,11 +213,150 @@
   button {
     touch-action: manipulation;
     cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
   }
 
   .scroll-y {
     overflow-y: auto;
     overscroll-behavior-y: contain;
     -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .scroll-y::-webkit-scrollbar {
+    display: none;
   }
 }
+
+/* ---- Уважаем системную настройку «уменьшить движение» ---- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ============================================================
+   Смена темы: глобальный кросс-фейд всего экрана.
+   1) View Transitions API — плавный кросс-фейд старых/новых снимков.
+   2) Fallback — синхронизированный CSS-переход (класс theme-switching).
+   Индивидуальные transition'ы гасятся на время перехода через
+   атрибут data-theme-transitioning, чтобы снимки фиксировались в
+   чистом состоянии без наложения промежуточных цветов.
+   ============================================================ */
+
+/* --- 1. View Transitions: кросс-фейд от 1→0 и 0→1, без смещения/зума --- */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 260ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  animation-fill-mode: both;
+  mix-blend-mode: normal;
+}
+::view-transition-old(root) {
+  animation-name: theme-fade-out;
+}
+::view-transition-new(root) {
+  animation-name: theme-fade-in;
+}
+/* Снимок «корня» не должен перекрывать остальные анимации во время перехода. */
+::view-transition-image-pair(root) {
+  isolation: auto;
+}
+
+@keyframes theme-fade-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+@keyframes theme-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* --- Гашение индивидуальных transition'ов во время View Transition --- */
+html[data-theme-transitioning] *,
+html[data-theme-transitioning] *::before,
+html[data-theme-transitioning] *::after {
+  transition: none !important;
+}
+
+/* --- 2. Fallback: синхронизированный CSS-переход (без startViewTransition) --- */
+html.theme-switching,
+html.theme-switching *,
+html.theme-switching *::before,
+html.theme-switching *::after {
+  transition:
+    background-color 250ms ease,
+    color 250ms ease,
+    border-color 250ms ease,
+    fill 250ms ease,
+    stroke 250ms ease !important;
+}
+
+/* При предпочтении «уменьшить движение» смена темы мгновенная. */
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none !important;
+  }
+}
+
+/* ============================================================
+   Landscape / низкие экраны.
+   Развёрнутый App Bar теперь управляется из Screen.svelte
+   (runes): при высоте контейнера < 580px он автоматически
+   отключается и экран работает в компактном collapsed-режиме.
+   ============================================================ */
+
+/* ============================================================
+   Единый тактильный импульс нажатия (tap pulse).
+   Вместо прерываемого `:active`-масштаба — завершённая CSS-анимация,
+   которая всегда доигрывает до конца: на быстром тапе в Android WebView
+   `:active` не успевает дойти до целевого масштаба и даёт «рывок» на 1–2 кадра.
+
+   Использование: Svelte Action `use:tapPulse` из `$lib/actions/tapPulse`.
+   Action по клику чередует `.tap-pulse-a` / `.tap-pulse-b` — две идентичные
+   анимации, поэтому повторный тап мгновенно перезапускает импульс без
+   пересоздания DOM, а класс снимается по `animationend`.
+   ============================================================ */
+.tap-pulse-a {
+  animation: tap-pulse-a 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.tap-pulse-b {
+  animation: tap-pulse-b 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes tap-pulse-a {
+  0% {
+    transform: scale(1);
+  }
+  35% {
+    transform: scale(0.965);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+@keyframes tap-pulse-b {
+  0% {
+    transform: scale(1);
+  }
+  35% {
+    transform: scale(0.965);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* Уважаем системную настройку «уменьшить движение»: импульс не нужен. */
+@media (prefers-reduced-motion: reduce) {
+  .tap-pulse-a,
+  .tap-pulse-b {
+    animation: none !important;
+  }
+}
+
