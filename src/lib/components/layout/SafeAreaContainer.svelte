@@ -4,7 +4,12 @@
   let { children }: { children: Snippet } = $props();
 </script>
 
-<!-- Верхний inset учитывается здесь; нижний — в BottomNav (прячется вместе с клавиатурой). -->
-<div class="h-app pt-safe px-safe bg-surface flex flex-col overflow-hidden">
+<!--
+  Полноэкранный каркас приложения. Safe-area НЕ добавляется здесь:
+  отступы под системные панели применяются точечно внутри вьюх
+  (`pt-safe`, `pb-safe`, `px-gutter`), чтобы фоновые слои могли
+  заливать экран целиком (включая зоны вырезов).
+-->
+<div class="h-app bg-bg-canvas text-text-primary relative overflow-hidden">
   {@render children()}
 </div>
