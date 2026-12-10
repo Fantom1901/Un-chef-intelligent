@@ -5,10 +5,25 @@
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <meta
       name="viewport"
-      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content, color-scheme=light dark"
     />
-    <meta name="theme-color" content="#fffaf2" />
-    <title>Шеф по остаткам</title>
+    <meta name="theme-color" content="#F7F4EF" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#141312" media="(prefers-color-scheme: dark)" />
+    <title>Sous</title>
+    <script>
+      // Устанавливаем тему до первой отрисовки, чтобы не было светлой вспышки.
+      (function () {
+        try {
+          var mode = localStorage.getItem('leftover-chef:theme') || 'system';
+          var dark =
+            mode === 'dark' ||
+            (mode === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+          document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+        } catch (error) {
+          document.documentElement.dataset.theme = 'light';
+        }
+      })();
+    </script>
   </head>
   <body>
     <div id="app"></div>

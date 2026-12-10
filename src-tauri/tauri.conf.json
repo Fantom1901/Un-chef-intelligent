@@ -1,6 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Шеф по остаткам",
+  "productName": "Sous",
   "version": "0.1.0",
   "identifier": "com.leftoverchef.app",
   "build": {
@@ -12,12 +12,13 @@
   "app": {
     "windows": [
       {
-        "title": "Шеф по остаткам",
+        "title": "Sous",
         "width": 390,
         "height": 844,
         "minWidth": 320,
         "minHeight": 560,
-        "resizable": true
+        "resizable": true,
+        "backgroundColor": "#0f1115"
       }
     ],
     "security": {
