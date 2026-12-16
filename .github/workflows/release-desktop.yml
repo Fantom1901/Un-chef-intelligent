@@ -92,7 +92,7 @@ jobs:
           args: --target ${{ matrix.target }}
 
       - name: Upload bundles
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: desktop-${{ matrix.target }}
           path: src-tauri/target/**/release/bundle/**
