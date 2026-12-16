@@ -14,6 +14,18 @@ val tauriProperties = Properties().apply {
     }
 }
 
+// Параметры подписи release-сборки. Приоритет: keystore.properties (локально,
+// файл в .gitignore) -> переменные окружения (CI/GitHub Actions secrets).
+val keystoreProperties = Properties().apply {
+    val propFile = rootProject.file("keystore.properties")
+    if (propFile.exists()) {
+        propFile.inputStream().use { load(it) }
+    }
+}
+
+fun signingProp(key: String): String? =
+    keystoreProperties.getProperty(key) ?: System.getenv(key)
+
 android {
     compileSdk = 37
     namespace = "com.leftoverchef.app"
@@ -27,10 +39,10 @@ android {
     }
     signingConfigs {
         create("release") {
-            storeFile = file("../sous-release.keystore")
-            storePassword = "soul1234"
-            keyAlias = "sous"
-            keyPassword = "soul1234"
+            storeFile = file(signingProp("storeFile") ?: "../sous-release.keystore")
+            storePassword = signingProp("storePassword")
+            keyAlias = signingProp("keyAlias") ?: "sous"
+            keyPassword = signingProp("keyPassword")
         }
     }
     buildTypes {

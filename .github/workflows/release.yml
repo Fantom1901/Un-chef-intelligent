@@ -1,0 +1,88 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Версия без ведущего v (например 0.2.0). Пусто = взять из tauri.conf.json"
+        required: false
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  version:
+    name: Resolve version
+    runs-on: ubuntu-latest
+    outputs:
+      value: ${{ steps.resolve.outputs.value }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Resolve version
+        id: resolve
+        run: |
+          if [[ "${GITHUB_REF_TYPE}" == "tag" ]]; then
+            VER="${GITHUB_REF_NAME#v}"
+          elif [[ -n "${{ inputs.version }}" ]]; then
+            VER="${{ inputs.version }}"
+            VER="${VER#v}"
+          else
+            VER="$(jq -r '.version' src-tauri/tauri.conf.json)"
+          fi
+          echo "value=$VER" >> "$GITHUB_OUTPUT"
+          echo "Release version: $VER"
+
+  android:
+    name: Android
+    needs: version
+    uses: ./.github/workflows/release-android.yml
+    with:
+      version: ${{ needs.version.outputs.value }}
+    secrets: inherit
+
+  desktop:
+    name: Desktop
+    needs: version
+    uses: ./.github/workflows/release-desktop.yml
+    with:
+      version: ${{ needs.version.outputs.value }}
+    secrets: inherit
+
+  publish:
+    name: Publish GitHub Release
+    needs: [version, android, desktop]
+    if: ${{ always() && needs.android.result != 'cancelled' && needs.desktop.result != 'cancelled' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download all artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+
+      - name: List artifacts
+        run: find artifacts -type f | sort
+
+      - name: Create release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ needs.version.outputs.value }}
+          name: Sous v${{ needs.version.outputs.value }}
+          generate_release_notes: true
+          fail_on_unmatched_files: false
+          files: |
+            artifacts/**/*.apk
+            artifacts/**/*.aab
+            artifacts/**/*.deb
+            artifacts/**/*.rpm
+            artifacts/**/*.AppImage
+            artifacts/**/*.msi
+            artifacts/**/*.exe
+            artifacts/**/*.dmg
+            artifacts/**/*.app.tar.gz
+          token: ${{ secrets.GITHUB_TOKEN }}
