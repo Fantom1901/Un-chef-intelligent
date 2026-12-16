@@ -68,4 +68,70 @@ jobs:
         run: cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets
 
       - name: Test
-        run: cargo test --manifest-path src-tauri/Cargo.toml
+        shell: bash
+        run: |
+          set -uo pipefail
+
+          LOG="$RUNNER_TEMP/cargo-test.log"
+          SUMMARY="${GITHUB_STEP_SUMMARY:-/dev/stdout}"
+
+          # --no-fail-fast: прогнать все тест-бинари, даже если один упал,
+          # чтобы отчёт в Step Summary был полным.
+          cargo test --manifest-path src-tauri/Cargo.toml --no-fail-fast 2>&1 | tee "$LOG"
+          status=${PIPESTATUS[0]}
+
+          # --- Агрегируем статистику по всем тест-бинарям (unit + integration + doctests) ---
+          read -r passed failed ignored <<<"$(awk '
+            /^test result:/ {
+              for (i = 2; i <= NF; i++) {
+                if ($i == "passed;")  passed  += $(i - 1);
+                if ($i == "failed;")  failed  += $(i - 1);
+                if ($i == "ignored;") ignored += $(i - 1);
+              }
+            }
+            END { printf "%d %d %d", passed, failed, ignored }
+          ' "$LOG")"
+
+          # --- Пишем аккуратный Markdown-отчёт в Step Summary ---
+          {
+            echo "## 🦀 Rust tests"
+            echo ""
+            if [ "$status" -eq 0 ] && [ "$failed" -eq 0 ]; then
+              echo "✅ **Все тесты прошли** — passed: **${passed}**, failed: **${failed}**, ignored: **${ignored}**."
+            else
+              echo "❌ **Тесты упали** — passed: **${passed}**, failed: **${failed}**, ignored: **${ignored}**."
+            fi
+            echo ""
+
+            tests="$(awk '
+              /^test .+ \.\.\. (ok|FAILED|ignored)$/ {
+                name = $0
+                sub(/^test /, "", name)
+                sub(/ \.\.\..*$/, "", name)
+                res = $NF
+                icon = (res == "ok") ? "✅" : (res == "FAILED" ? "❌" : "⏭️")
+                printf "| %s | `%s` |\n", icon, name
+              }
+            ' "$LOG")"
+
+            if [ -n "$tests" ]; then
+              echo "| | Тест |"
+              echo "| :---: | :--- |"
+              printf '%s\n' "$tests"
+            else
+              echo "_Тесты не обнаружены (возможна ошибка компиляции)._"
+            fi
+
+            if [ "$status" -ne 0 ]; then
+              echo ""
+              echo "<details><summary>Лог cargo test (последние 300 строк)</summary>"
+              echo ""
+              echo '~~~text'
+              tail -n 300 "$LOG"
+              echo '~~~'
+              echo ""
+              echo "</details>"
+            fi
+          } >> "$SUMMARY"
+
+          exit "$status"

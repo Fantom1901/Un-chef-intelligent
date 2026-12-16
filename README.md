@@ -10,6 +10,7 @@ Offline-first приложение на Tauri v2 + Rust + Svelte 5: ты отм�
 
 <br />
 
+[![CI](https://github.com/Fantom1901/Un-chef-intelligent/actions/workflows/ci.yml/badge.svg?style=for-the-badge)](https://github.com/Fantom1901/Un-chef-intelligent/actions/workflows/ci.yml)
 [![Tauri](https://img.shields.io/badge/Tauri-v2-FFC131?style=for-the-badge&logo=tauri&logoColor=white)](https://tauri.app/)
 [![Rust](https://img.shields.io/badge/Rust-000000?style=for-the-badge&logo=rust&logoColor=white)](https://www.rust-lang.org/)
 [![Svelte](https://img.shields.io/badge/Svelte-v5-FF3E00?style=for-the-badge&logo=svelte&logoColor=white)](https://svelte.dev/)
