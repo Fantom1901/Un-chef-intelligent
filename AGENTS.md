@@ -1,4 +1,4 @@
-# CLAUDE.md — Sous
+# AGENTS.md — Sous
 
 Offline-first Android-приложение: пользователь выбирает продукты, Rust-бэкенд запрашивает у LLM
 (OpenAI-compatible API) рецепт в строгом JSON. История и настройки хранятся только на устройстве.
