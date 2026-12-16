@@ -56,7 +56,7 @@ jobs:
   publish:
     name: Publish GitHub Release
     needs: [version, android, desktop]
-    if: ${{ always() && needs.android.result != 'cancelled' && needs.desktop.result != 'cancelled' }}
+    if: ${{ needs.android.result == 'success' && needs.desktop.result == 'success' }}
     runs-on: ubuntu-latest
     steps:
       - name: Download all artifacts
