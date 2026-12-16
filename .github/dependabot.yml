@@ -31,6 +31,10 @@ updates:
     open-pull-requests-limit: 3
     commit-message:
       prefix: "chore(deps)"
+    # jni 0.22 меняет API JNI (EnvUnowned); код system_ui.rs написан под 0.21
+    # и компилируется только под Android -> обновляем вручную.
+    ignore:
+      - dependency-name: "jni"
     groups:
       cargo:
         patterns:

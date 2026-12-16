@@ -24,7 +24,7 @@ reqwest = { version = "0.12", default-features = false, features = ["json", "rus
 # JNI нужен только для Android-сборки (вызов MainActivity.setSystemTheme).
 # На десктопе зависимость не компилируется.
 [target.'cfg(target_os = "android")'.dependencies]
-jni = "0.22"
+jni = "0.21"
 
 [profile.release]
 opt-level = "s"
