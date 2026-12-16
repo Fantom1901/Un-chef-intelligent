@@ -96,5 +96,9 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: desktop-${{ matrix.target }}
-          path: src-tauri/target/**/release/bundle/**
+          # Исключаем служебный linuxdeploy (инструмент сборки AppImage), чтобы он
+          # не попадал в релиз как артефакт приложения.
+          path: |
+            src-tauri/target/**/release/bundle/**
+            !src-tauri/target/**/release/bundle/**/linuxdeploy*
           if-no-files-found: warn
